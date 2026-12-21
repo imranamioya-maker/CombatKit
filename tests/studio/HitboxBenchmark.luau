@@ -44,4 +44,3 @@ return function(iterations: number?)
 	assert(ok, report)
 	return report
 end
-
