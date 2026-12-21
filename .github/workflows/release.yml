@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pinned tools
+        run: |
+          bash scripts/install-tools.sh "$RUNNER_TEMP/tools/bin"
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Check and build
+        run: COMBATKIT_TYPES="$RUNNER_TEMP/tools/globalTypes.d.luau" bash scripts/check.sh
+      - name: Package
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir dist
+          cp build/CombatKit.rbxm "dist/CombatKit-$version.rbxm"
+          cp build/CombatKit.demo.rbxl "dist/CombatKit-Demo-$version.rbxl"
+          git archive --format=zip --prefix="CombatKit-$version/" -o "dist/CombatKit-$version-source.zip" HEAD
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          # Release notes are the CHANGELOG section for this version.
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "CombatKit $GITHUB_REF_NAME" --notes-file notes.md
+          fi
