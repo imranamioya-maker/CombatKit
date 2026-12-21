@@ -1,0 +1,39 @@
+{
+  "name": "CombatKit Training",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "PlayerScriptsUseInputActionSystem": "Enabled"
+      },
+      "TrainingFloor": {
+        "$path": "demo/world/TrainingFloor.rbxmx"
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "CombatKit": {
+        "$path": "src/Shared"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "CombatKitServer": {
+        "$path": "src/Server"
+      },
+      "Demo": {
+        "$path": "demo/server"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Demo": {
+          "$path": "demo/client"
+        }
+      }
+    }
+  }
+}

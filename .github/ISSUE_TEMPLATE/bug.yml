@@ -1,0 +1,23 @@
+name: Bug report
+description: Report unexpected behavior in CombatKit
+body:
+  - type: input
+    id: version
+    attributes:
+      label: CombatKit version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Include Studio test mode, client count, and relevant redacted output.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to observe the problem
+      description: Use the included arena or a minimal place when possible.
+    validations:
+      required: true

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture research · CombatKit</title>
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="brand/mark.svg" alt="" width="34" height="34">CombatKit</a>
+  <nav aria-label="Guides"><a href="getting-started.html">Install</a><a href="research.html">Architecture</a><a href="api.html">API</a></nav>
+  <button id="theme" type="button" hidden>Switch theme</button>
+</header>
+<main><article class="guide"><h1 id="architecture-research">Architecture research</h1>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Architecture</th>
+<th>Implication for CombatKit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Sleitnick/Knit/blob/main/docs/intro.md">Knit</a></td>
+<td>Organizes a whole game around services and controllers with declarative networking. The project is archived.</td>
+<td>Keep combat bootstrapping explicit so games can integrate it alongside an existing service framework.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Quenty/NevermoreEngine">NevermoreEngine</a></td>
+<td>A reusable ecosystem of modules shared across client and server.</td>
+<td>Keep the combat systems accessible as ModuleScripts with a narrow composition boundary.</td>
+</tr>
+<tr>
+<td><a href="https://matter-ecs.github.io/matter/">Matter</a></td>
+<td>Models game state using components and systems.</td>
+<td>Let an existing ECS own game-wide entities and call combat through an adapter.</td>
+</tr>
+</tbody>
+</table>
+<p>Roblox's <a href="https://create.roblox.com/docs/scripting/security/client-server-boundary">client-server boundary guide</a> identifies common combat problems: validating timing, permission to attack, alive state, aim data and rate of requests. Its <a href="https://create.roblox.com/docs/workspace/streaming/techniques">streaming guide</a> explains why client queries can miss geometry that has streamed out. Taken together, these favor server-owned hit and damage decisions and client-only presentation.</p>
+<p>The <a href="https://luau.org/typecheck">Luau type system</a> supports strict checking and explicit API types. <a href="https://rojo.space/docs/v7/project-format/">Rojo project files</a> keep the installation hierarchy reviewable alongside the source.</p>
+<p>CombatKit's scope is combat policy and simulation. Integrators retain control of character spawning, teams, persistence, progression, animation ownership and game-specific presentation. This review informed the architecture. No source was copied.</p>
+</article></main>
+<footer>CombatKit · MIT License</footer>
+</body>
+</html>

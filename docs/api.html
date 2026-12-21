@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API reference · CombatKit</title>
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="brand/mark.svg" alt="" width="34" height="34">CombatKit</a>
+  <nav aria-label="Guides"><a href="getting-started.html">Install</a><a href="research.html">Architecture</a><a href="api.html">API</a></nav>
+  <button id="theme" type="button" hidden>Switch theme</button>
+</header>
+<main><article class="guide"><h1 id="api-reference">API reference</h1>
+<p><code>Combat</code> is loaded from <code>ServerScriptService.CombatKitServer.Combat</code>. Create a single owner per combat remote.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Combat.new(options)</code></td>
+<td>Create a server combat instance. Supply <code>world</code> and <code>remote</code>.</td>
+</tr>
+<tr>
+<td><code>combat:Register(character)</code></td>
+<td>Add a player character or NPC to the simulation.</td>
+</tr>
+<tr>
+<td><code>combat:Unregister(character)</code></td>
+<td>Remove the character and its runtime state. Call on character removal.</td>
+</tr>
+<tr>
+<td><code>combat:Request(character, action)</code></td>
+<td>Send an intent from trusted server code, such as an NPC controller. Returns acceptance and an optional reason.</td>
+</tr>
+<tr>
+<td><code>combat:Destroy()</code></td>
+<td>Tear down the instance.</td>
+</tr>
+</tbody>
+</table>
+<p><code>options.combo</code> is an ordered list of moves. A move defines <code>damage</code>, <code>windup</code>, <code>recovery</code>, <code>size</code> (Vector3), and <code>offset</code> (CFrame relative to the attacker). It can also define <code>stun</code>, <code>knockback</code>, and <code>ragdoll</code>. Times use seconds and spatial dimensions use studs.</p>
+<p><code>options.abilities</code> maps action names to a move under <code>attack</code> and a <code>cooldown</code>. To make an ability a projectile, configure <code>projectileSpeed</code> and <code>projectileLifetime</code> alongside the attack. The default ability action is <code>Bolt</code>.</p>
+<h2 id="network-contract">Network contract</h2>
+<p>Send a single action name. Built-in combat actions include <code>Attack</code>, <code>BlockStart</code>, <code>BlockEnd</code>, and <code>Dodge</code>. Ability keys can be used as action names.</p>
+<p>The server can replicate <code>action</code>, <code>hit</code>, and <code>projectile</code> events via the remote. Each event identifies its <code>kind</code> and <code>actor</code>. Depending on kind, it can also carry <code>target</code>, <code>action</code>, <code>outcome</code>, <code>amount</code>, <code>position</code>, <code>velocity</code> and <code>lifetime</code>. Presentation code should tolerate optional values and characters that have streamed out.</p>
+<h2 id="advanced-integration">Advanced integration</h2>
+<p>Provide <code>authorize(attacker, target)</code> for enemy and round rules. For example, reject same-team hits and invulnerable targets while leaving NPC eligibility explicit:</p>
+<pre><code class="language-luau">local combat = Combat.new({
+    world = workspace,
+    remote = remote,
+    authorize = function(attacker, target)
+        if target:GetAttribute(&quot;Invulnerable&quot;) == true then
+            return false
+        end
+        local a = Players:GetPlayerFromCharacter(attacker)
+        local b = Players:GetPlayerFromCharacter(target)
+        return a == nil or b == nil or a.Team == nil or a.Team ~= b.Team
+    end,
+})
+</code></pre>
+<p>Use <code>validateActor(player, character)</code> to enforce your game's movement and round eligibility checks on incoming player intents. Keep both callbacks inexpensive and synchronous. Use server-owned progression and loadout state when deciding whether a character may participate.</p>
+<p>Subscribe to server output for local animation, sound and hit feedback. UI can predict cosmetic responses for responsiveness, then reconcile when server feedback arrives.</p>
+<h2 id="status-and-cooldown-helpers">Status and cooldown helpers</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>combat:ApplyStatus(character, name, duration)</code></td>
+<td>Add a timed flag for game logic.</td>
+</tr>
+<tr>
+<td><code>combat:HasStatus(character, name)</code></td>
+<td>Check for an active timed flag.</td>
+</tr>
+<tr>
+<td><code>combat:Stun(character, duration)</code></td>
+<td>Apply combat stun.</td>
+</tr>
+<tr>
+<td><code>combat:GetCooldown(character, action)</code></td>
+<td>Read remaining ability cooldown.</td>
+</tr>
+</tbody>
+</table>
+<p>Keep <code>authorize</code> and <code>validateActor</code> pure and non-yielding. The server can check eligibility again when a remote attack resolves.</p>
+</article></main>
+<footer>CombatKit · MIT License</footer>
+</body>
+</html>

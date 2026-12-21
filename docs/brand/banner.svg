@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-labelledby="title desc">
+<title id="title">CombatKit</title><desc id="desc">Server-authoritative combat for Roblox</desc>
+<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0v36" fill="none" stroke="#9AF1CC" stroke-opacity=".12"/></pattern></defs>
+<rect width="1280" height="400" rx="22" fill="#142629"/>
+<path d="M777 24h478v351H777z" fill="url(#grid)"/>
+<g transform="translate(851 49)">
+<path d="M235 41H105L27 150l78 109h130M122 105l-32 45 32 45" fill="none" stroke="#9AF1CC" stroke-width="19" stroke-linecap="square"/>
+<path d="m270 79-75 71 75 71" fill="none" stroke="#F9FAF6" stroke-width="19" stroke-linecap="square"/>
+</g>
+<text x="70" y="205" fill="#F9FAF6" font-family="Segoe UI, sans-serif" font-weight="700" font-size="110" letter-spacing="-5">CombatKit</text>
+<path d="M76 241h60" stroke="#9AF1CC" stroke-width="4"/>
+<text x="76" y="300" fill="#B9D4CB" font-family="Segoe UI, sans-serif" font-size="29">Server-authoritative combat for Roblox</text>
+</svg>

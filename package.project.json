@@ -1,0 +1,12 @@
+{
+  "name": "CombatKit",
+  "tree": {
+    "$className": "Folder",
+    "CombatKit": {
+      "$path": "src/Shared"
+    },
+    "CombatKitServer": {
+      "$path": "src/Server"
+    }
+  }
+}

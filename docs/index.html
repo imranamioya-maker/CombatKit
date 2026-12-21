@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CombatKit documentation and API guide for Roblox developers.">
+<title>CombatKit · Roblox combat framework</title>
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="brand/mark.svg" alt="" width="34" height="34">CombatKit</a>
+  <nav aria-label="Sections"><a href="#start">Install</a><a href="#architecture">Architecture</a><a href="#api">API</a></nav>
+  <button id="theme" type="button" hidden>Switch theme</button>
+</header>
+<main>
+  <section class="hero">
+    <div><p class="label">Open-source Roblox framework</p>
+    <h1>CombatKit</h1>
+    <p class="lede">Build melee combos, defensive timing, and abilities with server-owned combat rules and client-side feedback.</p>
+    <div class="actions"><a class="primary" href="#start">Run the arena</a><a href="#api">Read the API</a></div></div>
+    <img src="brand/mark.svg" width="232" height="232" alt="">
+  </section>
+  <section id="start">
+    <p class="label">Getting started</p>
+    <h2>Open the training arena</h2>
+    <p>Build the example from the repository root. Open the place in Studio and press Play.</p>
+    <pre><code>rojo build demo.project.json -o CombatKitArena.rbxl</code></pre>
+    <p>Practice attacks, blocking, and dodging against the included opponents. Use Server &amp; Clients mode to observe the same fight from different players.</p>
+  </section>
+  <section id="architecture">
+    <p class="label">Architecture</p>
+    <h2>One authority for combat outcomes</h2>
+    <ol class="flow">
+      <li><strong>Input</strong><span>Player sends an action name.</span></li>
+      <li><strong>Validation</strong><span>Server checks eligibility and timing.</span></li>
+      <li><strong>Resolution</strong><span>Server checks contact and applies combat rules.</span></li>
+      <li><strong>Presentation</strong><span>Clients render feedback from server events.</span></li>
+    </ol>
+    <p>Use the server integration hooks for team policy and player eligibility. <a href="research.html">Read the design research</a>.</p>
+  </section>
+  <section id="api">
+    <p class="label">Server API</p>
+    <h2>Register combat participants</h2>
+    <p>Map the framework folders using the demo's Rojo project as a reference. Supply a dedicated RemoteEvent and register characters from your game's spawn lifecycle.</p>
+    <pre><code>local Combat = require(ServerScriptService.CombatKitServer.Combat)
+local combat = Combat.new({ world = workspace, remote = remote })
+combat:Register(character)
+
+-- Trusted server-side intent, such as an NPC swing
+combat:Request(character, "Attack")</code></pre>
+    <dl>
+      <dt>Combat.new(options)</dt><dd>Creates a combat instance with a world, remote, and optional policy and move configuration.</dd>
+      <dt>combat:Register(character)</dt><dd>Adds a character model to the combat simulation.</dd>
+      <dt>combat:Unregister(character)</dt><dd>Removes a character from the simulation.</dd>
+      <dt>combat:Request(character, action)</dt><dd>Requests an action from a server-controlled actor.</dd>
+      <dt>combat:Destroy()</dt><dd>Releases the combat instance.</dd>
+    </dl>
+    <p><a href="api.html">Full API and team-policy example</a> · <a href="getting-started.html">Complete setup example</a></p>
+  </section>
+</main>
+<footer>CombatKit · MIT License</footer>
+</body>
+</html>

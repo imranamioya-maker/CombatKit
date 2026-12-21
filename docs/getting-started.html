@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installation and first fight · CombatKit</title>
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="brand/mark.svg" alt="" width="34" height="34">CombatKit</a>
+  <nav aria-label="Guides"><a href="getting-started.html">Install</a><a href="research.html">Architecture</a><a href="api.html">API</a></nav>
+  <button id="theme" type="button" hidden>Switch theme</button>
+</header>
+<main><article class="guide"><h1 id="installation-and-first-fight">Installation and first fight</h1>
+<h2 id="open-the-demo">Open the demo</h2>
+<p>Install <a href="https://rojo.space/docs/v7/getting-started/installation/">Rojo</a>, then use the root demo project to build the place:</p>
+<pre><code class="language-sh">rojo build demo.project.json -o CombatKitArena.rbxl
+</code></pre>
+<p>Open the built place in Roblox Studio and choose <strong>Play</strong> to start the local client. Follow the arena's prompts to practice attacking, using abilities, and timing guard or evade against opponents. Use Studio's <strong>Server &amp; Clients</strong> mode to observe combat from separate clients.</p>
+<h2 id="set-up-your-project">Set up your project</h2>
+<p>Map the framework's shared and server code to the same services as the demo's Rojo project. Create one RemoteEvent named <code>CombatIntent</code> in ReplicatedStorage. Put this Script in ServerScriptService.</p>
+<pre><code class="language-luau">local Players = game:GetService(&quot;Players&quot;)
+local ReplicatedStorage = game:GetService(&quot;ReplicatedStorage&quot;)
+local ServerScriptService = game:GetService(&quot;ServerScriptService&quot;)
+
+local Combat = require(ServerScriptService.CombatKitServer.Combat)
+local remote = ReplicatedStorage:WaitForChild(&quot;CombatIntent&quot;)
+assert(remote:IsA(&quot;RemoteEvent&quot;))
+
+local combat = Combat.new({ world = workspace, remote = remote })
+
+local function connectPlayer(player)
+    player.CharacterAdded:Connect(function(character)
+        combat:Register(character)
+    end)
+    player.CharacterRemoving:Connect(function(character)
+        combat:Unregister(character)
+    end)
+    if player.Character then
+        combat:Register(player.Character)
+    end
+end
+
+Players.PlayerAdded:Connect(connectPlayer)
+for _, player in Players:GetPlayers() do
+    connectPlayer(player)
+end
+</code></pre>
+<p>Register a Humanoid model with a HumanoidRootPart to make it a combat participant. Client input should call <code>remote:FireServer(&quot;Attack&quot;)</code>. The server chooses the move and detects the target.</p>
+<p>Read the <a href="api.html">API reference</a> before integrating team rules, abilities or custom movement.</p>
+</article></main>
+<footer>CombatKit · MIT License</footer>
+</body>
+</html>

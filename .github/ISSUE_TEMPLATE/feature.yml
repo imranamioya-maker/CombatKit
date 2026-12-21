@@ -1,0 +1,14 @@
+name: Feature request
+description: Describe an integration need
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+      description: What are you building and what makes the current integration difficult?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
