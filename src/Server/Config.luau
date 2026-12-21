@@ -1,20 +1,20 @@
 --!strict
 export type Attack = {
-	damage: number,
-	windup: number,
-	recovery: number,
-	size: Vector3,
-	offset: CFrame,
-	stun: number?,
-	knockback: number?,
-	ragdoll: number?,
+	read damage: number,
+	read windup: number,
+	read recovery: number,
+	read size: Vector3,
+	read offset: CFrame,
+	read stun: number?,
+	read knockback: number?,
+	read ragdoll: number?,
 }
 
 export type Ability = {
-	attack: Attack,
-	cooldown: number,
-	projectileSpeed: number?,
-	projectileLifetime: number?,
+	read attack: Attack,
+	read cooldown: number,
+	read projectileSpeed: number?,
+	read projectileLifetime: number?,
 }
 
 local function attack(

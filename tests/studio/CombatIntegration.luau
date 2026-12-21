@@ -306,7 +306,9 @@ case("lifecycle: target removal, attacker removal, Destroy", function(ctx)
 
 	local third = ctx.pair(service)
 	local remote = (service :: any)._remote :: RemoteEvent
-	local reused = pcall(Combat.new, { world = workspace :: WorldRoot, remote = remote })
+	local reused = pcall(function()
+		return Combat.new({ world = workspace, remote = remote })
+	end)
 	assert(not reused, "A RemoteEvent was bound twice")
 	service:Destroy()
 	service:Destroy()
@@ -332,8 +334,13 @@ case("configuration validation", function(ctx)
 		options.remote = remote
 		assert(not pcall(Combat.new, options :: any), label .. " was accepted")
 	end
-	local nan = table.clone(base)
-	nan.damage = 0 / 0
+	local nan: Config.Attack = {
+		damage = 0 / 0,
+		windup = base.windup,
+		recovery = base.recovery,
+		size = base.size,
+		offset = base.offset,
+	}
 	rejects("NaN damage", { combo = { nan } })
 	rejects("empty combo", { combo = {} })
 	rejects("reserved ability name", { abilities = { Attack = { attack = base, cooldown = 1 } } })
