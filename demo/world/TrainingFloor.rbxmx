@@ -95,7 +95,7 @@
         <Color3uint8 name="Color3uint8">4282076510</Color3uint8>
         <token name="TopSurface">0</token>
         <token name="BottomSurface">0</token>
-        <float name="Duration">0</float>
+        <int name="Duration">0</int>
         <bool name="Neutral">true</bool>
       </Properties>
     </Item>

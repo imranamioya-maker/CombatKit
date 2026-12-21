@@ -114,16 +114,27 @@ remote.OnClientEvent:Connect(function(packet)
 			Effects.Damage(packet.position, packet.amount)
 		end
 		if packet.actor == player.Character or packet.target == player.Character then
-			local suffix = if typeof(packet.amount) == "number" and packet.amount > 0 then string.format("  •  %.0f damage", packet.amount) else ""
+			local suffix = if typeof(packet.amount) == "number" and packet.amount > 0
+				then string.format("  •  %.0f damage", packet.amount)
+				else ""
 			status.Text = tostring(packet.outcome) .. suffix
 		end
 	elseif packet.kind == "action" and packet.actor == player.Character then
-		local labels = { Attack = "Strike", Bolt = "Bolt", Dodge = "Dodge", BlockStart = "Guard raised", BlockEnd = "Guard lowered" }
+		local labels = {
+			Attack = "Strike",
+			Bolt = "Bolt",
+			Dodge = "Dodge",
+			BlockStart = "Guard raised",
+			BlockEnd = "Guard lowered",
+		}
 		status.Text = labels[packet.action] or status.Text
-	elseif packet.kind == "projectile" and typeof(packet.position) == "Vector3" and typeof(packet.velocity) == "Vector3" and typeof(packet.lifetime) == "number" and packet.lifetime > 0 then
+	elseif
+		packet.kind == "projectile"
+		and typeof(packet.position) == "Vector3"
+		and typeof(packet.velocity) == "Vector3"
+		and typeof(packet.lifetime) == "number"
+		and packet.lifetime > 0
+	then
 		trail(packet.actor, packet.position, packet.velocity, packet.lifetime)
 	end
 end)
-
-
-

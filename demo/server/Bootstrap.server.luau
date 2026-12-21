@@ -17,8 +17,20 @@ local fixtures = Instance.new("Folder")
 fixtures.Name = "PracticeFixtures"
 fixtures.Parent = workspace
 
-Arena.AddSign(fixtures, Vector3.new(-25, 5.5, -29), "TARGET RANGE", "Practice your attack chain and Bolt", Color3.fromRGB(57, 234, 172))
-Arena.AddSign(fixtures, Vector3.new(25, 5.5, -29), "SPARRING FLOOR", "Time a guard or dodge as the Sentinel attacks", Color3.fromRGB(255, 155, 91))
+Arena.AddSign(
+	fixtures,
+	Vector3.new(-25, 5.5, -29),
+	"TARGET RANGE",
+	"Practice your attack chain and Bolt",
+	Color3.fromRGB(57, 234, 172)
+)
+Arena.AddSign(
+	fixtures,
+	Vector3.new(25, 5.5, -29),
+	"SPARRING FLOOR",
+	"Time a guard or dodge as the Sentinel attacks",
+	Color3.fromRGB(255, 155, 91)
+)
 
 local remote = Instance.new("RemoteEvent")
 remote.Name = "CombatKitRemote"
@@ -36,7 +48,16 @@ local function addPlayer(player: Player)
 	local function register(character: Model)
 		character:WaitForChild("Humanoid", 10)
 		character:WaitForChild("HumanoidRootPart", 10)
-		if player.Character == character and character.Parent then
+		-- CharacterAdded can fire before the character is parented to the Workspace.
+		local deadline = os.clock() + 10
+		while
+			player.Character == character
+			and not character:IsDescendantOf(workspace)
+			and os.clock() < deadline
+		do
+			task.wait()
+		end
+		if player.Character == character and character:IsDescendantOf(workspace) then
 			combat:Register(character)
 		end
 	end
@@ -91,6 +112,7 @@ end)
 
 local NPC = require(ServerScriptService.CombatKitServer.NPC)
 addFighter(Vector3.new(25, 3, -11), false, function(model, humanoid)
+	local nextSwing = 0
 	local stop = NPC.Start(model, function(): { Model }
 		local targets = {}
 		for _, player in Players:GetPlayers() do
@@ -102,7 +124,10 @@ addFighter(Vector3.new(25, 3, -11), false, function(model, humanoid)
 		end
 		return targets
 	end, function()
-		combat:Request(model, "Attack")
+		-- One strike per 1.4 s outlasts the 1.15 s combo window, giving a steady rhythm to guard or dodge.
+		if time() >= nextSwing and combat:Request(model, "Attack") then
+			nextSwing = time() + 1.4
+		end
 	end, { range = 34, attackRange = 4.5, interval = 0.25 })
 	humanoid.Died:Once(stop)
 end)

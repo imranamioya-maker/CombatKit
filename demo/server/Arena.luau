@@ -41,12 +41,30 @@ function Arena.CreateFighter(parent: Instance, position: Vector3, isDummy: boole
 	joint("Neck", torso, head)
 	for _, side in { "Left", "Right" } do
 		local direction = if side == "Left" then -1 else 1
-		local arm = bodyPart(model, side .. " Arm", Vector3.new(0.8, 2, 1), position + Vector3.new(direction * 1.4, 0, 0), trim)
-		local leg = bodyPart(model, side .. " Leg", Vector3.new(0.9, 2, 1), position + Vector3.new(direction * 0.5, -2, 0), metal)
+		local arm = bodyPart(
+			model,
+			side .. " Arm",
+			Vector3.new(0.8, 2, 1),
+			position + Vector3.new(direction * 1.4, 0, 0),
+			trim
+		)
+		local leg = bodyPart(
+			model,
+			side .. " Leg",
+			Vector3.new(0.9, 2, 1),
+			position + Vector3.new(direction * 0.5, -2, 0),
+			metal
+		)
 		joint(side .. " Shoulder", torso, arm)
 		joint(side .. " Hip", torso, leg)
 	end
-	local plate = bodyPart(model, "ChestPlate", Vector3.new(1.25, 0.25, 0.08), position + Vector3.new(0, 0.33, -0.54), trim)
+	local plate = bodyPart(
+		model,
+		"ChestPlate",
+		Vector3.new(1.25, 0.25, 0.08),
+		position + Vector3.new(0, 0.33, -0.54),
+		trim
+	)
 	plate.Material = Enum.Material.Neon
 	plate.CanQuery = false
 	local weld = Instance.new("WeldConstraint")
