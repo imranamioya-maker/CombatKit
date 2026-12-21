@@ -24,14 +24,16 @@ function NPC.Start(
 	attack: (Model) -> (),
 	options: Options?
 ): () -> ()
-	local config = options or {}
+	local config: Options = options or {}
 	local range = config.range or 45
 	local reach = config.attackRange or 4.5
 	local interval = config.interval or 0.2
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	assert(humanoid and getRoot(character), "NPC needs a living Humanoid and HumanoidRootPart")
 	assert(range > 0 and reach > 0 and interval >= 0.05, "Invalid NPC options")
-	local canAct = config.canAct
+	local canAct: (Model) -> boolean = config.canAct or function()
+		return true
+	end
 	local running = true
 	task.spawn(function()
 		while running and character:IsDescendantOf(workspace) do
@@ -42,7 +44,7 @@ function NPC.Start(
 			local position = root.Position
 			local nearest: BasePart? = nil
 			local best = range
-			if not canAct or canAct(character) then
+			if canAct(character) then
 				for _, target in getTargets() do
 					if target == character or not target:IsDescendantOf(workspace) then
 						continue

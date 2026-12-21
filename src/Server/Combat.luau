@@ -365,7 +365,7 @@ local function request(self: Service, character: Model, action: string, player: 
 	local now = time()
 	if action == "BlockEnd" then
 		state.blockSince = nil
-		return true
+		return true, nil
 	end
 	if now < state.stunnedUntil or now < state.readyAt then
 		return false, "Busy"
@@ -411,7 +411,7 @@ local function request(self: Service, character: Model, action: string, player: 
 		position = entry.root.Position,
 		combo = if action == "Attack" then state.combo else nil,
 	})
-	return true
+	return true, nil
 end
 
 function Combat.Request(self: Service, character: Model, action: string): (boolean, string?)
@@ -459,12 +459,14 @@ function Combat.new(options: Options): Service
 				"projectileLifetime out of range"
 			)
 		end
-		abilities[name] = table.freeze({
+		local copy: Config.Ability = {
 			attack = Config.copyAttack(ability.attack),
 			cooldown = ability.cooldown,
 			projectileSpeed = ability.projectileSpeed,
 			projectileLifetime = ability.projectileLifetime,
-		})
+		}
+		table.freeze(copy)
+		abilities[name] = copy
 	end
 
 	local self: Service = setmetatable({

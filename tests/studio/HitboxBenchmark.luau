@@ -41,6 +41,8 @@ return function(iterations: number?)
 		}
 	end, debug.traceback)
 	scene:Destroy()
-	assert(ok, report)
+	if not ok then
+		error(report, 0)
+	end
 	return report
 end

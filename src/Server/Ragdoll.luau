@@ -51,14 +51,16 @@ function Ragdoll.Apply(character: Model, duration: number): boolean
 			task.cancel(session.timer)
 		end
 	else
-		session = {
+		local created: Session = {
 			humanoid = humanoid,
 			requiresNeck = humanoid.RequiresNeck,
 			platformStand = humanoid.PlatformStand,
 			autoRotate = humanoid.AutoRotate,
 			joints = {},
 			created = {},
+			timer = nil,
 		}
+		session = created
 		humanoid.RequiresNeck = false
 		humanoid.PlatformStand = true
 		humanoid.AutoRotate = false

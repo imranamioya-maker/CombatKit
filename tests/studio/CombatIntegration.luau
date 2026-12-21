@@ -5,6 +5,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Arena = require(ServerScriptService.Demo.Arena)
 local Combat = require(ServerScriptService.CombatKitServer.Combat)
+local Config = require(ServerScriptService.CombatKitServer.Config)
 
 type Context = {
 	scene: Folder,
@@ -44,7 +45,8 @@ case("registration and liveness", function(ctx)
 	local attacker = Arena.CreateFighter(ctx.scene, ctx.origin, true)
 	local corpse, corpseHumanoid = Arena.CreateFighter(ctx.scene, ctx.origin + Vector3.new(8, 0, 0), true)
 	assert(not service:Request(attacker, "Attack"), "Unregistered fighter attacked")
-	assert(service:Register(attacker) and service:Register(attacker), "Register is not idempotent")
+	assert(service:Register(attacker), "Register failed")
+	assert(service:Register(attacker), "Register is not idempotent")
 	corpseHumanoid.Health = 0
 	assert(not service:Register(corpse), "Registered a dead fighter")
 	local ok, reason = service:Request(attacker, "Nope")
@@ -304,7 +306,7 @@ case("lifecycle: target removal, attacker removal, Destroy", function(ctx)
 
 	local third = ctx.pair(service)
 	local remote = (service :: any)._remote :: RemoteEvent
-	local reused = pcall(Combat.new, { world = workspace, remote = remote })
+	local reused = pcall(Combat.new, { world = workspace :: WorldRoot, remote = remote })
 	assert(not reused, "A RemoteEvent was bound twice")
 	service:Destroy()
 	service:Destroy()
@@ -318,7 +320,7 @@ end)
 case("configuration validation", function(ctx)
 	local remote = Instance.new("RemoteEvent")
 	remote.Parent = ctx.scene
-	local base = {
+	local base: Config.Attack = {
 		damage = 5,
 		windup = 0.1,
 		recovery = 0.2,
@@ -351,7 +353,7 @@ case("knockback moves an unanchored fighter", function(ctx)
 	floor.Size = Vector3.new(80, 1, 80)
 	floor.Position = ctx.origin - Vector3.new(0, 3.6, 10)
 	floor.Parent = ctx.scene
-	local shove = {
+	local shove: Config.Attack = {
 		damage = 1,
 		windup = 0.05,
 		recovery = 0.2,
@@ -404,7 +406,7 @@ return function(): string
 				return attacker, target, health
 			end,
 		}
-		local ok, failure = xpcall(spec.run, debug.traceback, ctx)
+		local ok, failure = (xpcall :: any)(spec.run, debug.traceback, ctx)
 		for _, service in services do
 			service:Destroy()
 		end

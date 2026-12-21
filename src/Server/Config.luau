@@ -25,7 +25,7 @@ local function attack(
 	knockback: number,
 	ragdoll: number?
 ): Attack
-	return {
+	local value: Attack = {
 		damage = damage,
 		windup = windup,
 		recovery = recovery,
@@ -35,22 +35,28 @@ local function attack(
 		knockback = knockback,
 		ragdoll = ragdoll,
 	}
+	table.freeze(value)
+	return value
 end
 
 local Config = {}
-Config.combo = table.freeze({
-	table.freeze(attack(10, 0.12, 0.24, 0.16, 0)),
-	table.freeze(attack(14, 0.15, 0.25, 0.18, 0)),
-	table.freeze(attack(22, 0.22, 0.44, 0.65, 33, 0.65)),
-})
-Config.abilities = table.freeze({
-	Bolt = table.freeze({
-		attack = table.freeze(attack(25, 0.23, 0.32, 0.24, 18)),
-		cooldown = 3,
-		projectileSpeed = 85,
-		projectileLifetime = 1.2,
-	}),
-})
+local combo: { Attack } = {
+	attack(10, 0.12, 0.24, 0.16, 0),
+	attack(14, 0.15, 0.25, 0.18, 0),
+	attack(22, 0.22, 0.44, 0.65, 33, 0.65),
+}
+local bolt: Ability = {
+	attack = attack(25, 0.23, 0.32, 0.24, 18),
+	cooldown = 3,
+	projectileSpeed = 85,
+	projectileLifetime = 1.2,
+}
+local abilities: { [string]: Ability } = { Bolt = bolt }
+table.freeze(combo)
+table.freeze(bolt)
+table.freeze(abilities)
+Config.combo = combo
+Config.abilities = abilities
 
 function Config.isBounded(value: number, minimum: number, maximum: number): boolean
 	return value >= minimum and value <= maximum
@@ -71,7 +77,9 @@ function Config.copyAttack(value: Attack): Attack
 	for _, component in { value.offset:GetComponents() } do
 		assert(bounded(component, -60, 60), "hitbox offset out of range")
 	end
-	return table.freeze(table.clone(value))
+	local copy: Attack = table.clone(value)
+	table.freeze(copy)
+	return copy
 end
 
 return table.freeze(Config)
